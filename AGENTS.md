@@ -277,3 +277,26 @@ era JSON (v1.1.x) viven SOLO en `session_history.db` y se pierden si se borran
   advertencias aparecen en `agy_collect.log` con el host adelante.
 - El exportador nunca abre la `.db` original: copia `.db` + `-wal` a un temporal
   (abrirla aunque sea `mode=ro` crea `-wal`/`-shm` junto al original).
+
+## Dependencias de devop (reemplazo previsto)
+
+Devop (alias SSH `devop`, usuario `dev0p`) se va a reemplazar por otro server; el plan de
+recreación está en el repo docsvps: `docs/devop-rebuild/REBUILD.md` (§0, §4 y §5). De devop
+dependen dos capturas:
+
+- **OpenCode/ZCode → oc-export (push desde devop)**: `~/scripts/oc-export/run_export.sh`
+  corre allá por cron cada 5 min, pide a capw por SSH los IDs ya ingeridos, exporta el delta y
+  lo deja por `scp` en `capw:incoming/session-delta-dev0p-*.json.gz`. La etiqueta `dev0p` está
+  fija en `extract.py` (no depende del hostname). No está en este repo: vuelve con `~/scripts`
+  del backup de config de devop y su línea del crontab. Necesita que `ssh capw` funcione con
+  `BatchMode` desde el server nuevo.
+- **Antigravity CLI → colector (pull desde capw)**: en el server no se instala nada para la
+  captura; capw lo lee con el alias de la línea `devop` de
+  `~/.config/session-stats/antigravity-hosts`. Si el server nuevo conserva el alias `devop`,
+  no hay que tocar nada; si cambia, cambiar esa línea y hacer el backfill con
+  `agy_collect.py --hosts <alias> --all`. Re-ingerir lo ya cargado no duplica (IDs UUID +
+  upsert MAX).
+- **Al migrar**: aceptar una vez la host key nueva desde capw (`ssh devop true`; el cron usa
+  `BatchMode`) y verificar con `agy_collect.py --hosts devop --dry-run` y con `ingest.log`
+  (`ok session-delta-dev0p-…`). Si devop se da de baja sin reemplazo, sacar su línea del
+  archivo de hosts (si no, deja una línea de error cada 5 min en `agy_collect.log`).
