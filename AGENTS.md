@@ -254,8 +254,9 @@ era JSON (v1.1.x) viven SOLO en `session_history.db` y se pierden si se borran
   `collectors/antigravity/agy_collect.py` ejecuta `agy_export.py` en cada host de
   `~/.config/session-stats/antigravity-hosts` (`local` o alias SSH con key; el script
   va por stdin, no se instala nada remoto) y deja `session-delta-agy-<host>-*.json.gz`
-  en `~/incoming`. Lo ingiere `/home/capw/scripts/merge_central/ingest.py` (fuera de
-  este repo): acepta fuente `antigravity` con prefijo `antigravity_` y cualquier host
+  en `~/incoming`. Lo ingiere `merge_central/ingest.py` (versionado acá desde el
+  2026-12-02; el cron lo corre por el symlink `/home/capw/scripts/merge_central/ingest.py`,
+  donde queda `ingest.log`): acepta fuente `antigravity` con prefijo `antigravity_` y cualquier host
   que cumpla `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`.
 - **Estado** del colector en `~/.local/state/session-stats/antigravity-state.json`
   (`mtime_key` por conversación). Log: `agy_collect.log` (se borra a las 0:00).
