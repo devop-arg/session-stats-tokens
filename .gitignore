@@ -40,3 +40,6 @@ stats-web/.session_secret
 
 # Repair backups locales
 backups/
+
+# Briefs y logs de ejecutores (contienen datos reales de sesiones: no van al público)
+patches/

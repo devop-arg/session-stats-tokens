@@ -667,6 +667,7 @@ if (document.querySelector('.stats-grid')) {
     zcode: '#06b6d4',
     cursor: '#a855f7',
     claude: '#d97757',
+    antigravity: '#eab308',
     kilocode: '#64748b',
     legacy: '#94a3b8',
     unknown: '#ef4444'

@@ -224,6 +224,9 @@ SOURCE_CACHE_SEMANTICS = {
     "claude":   {"input_includes_cache_read": False, "cache_write_billable": True},
     "unknown":  {"input_includes_cache_read": False, "cache_write_billable": False},
     "grok":     {"input_includes_cache_read": False, "cache_write_billable": False},
+    # Antigravity CLI: input = solo no cacheado (campo 2), output incluye thinking,
+    # la escritura de caché no se reporta. Ver collectors/antigravity/README.md.
+    "antigravity": {"input_includes_cache_read": False, "cache_write_billable": False},
 }
 
 
@@ -2715,6 +2718,8 @@ def _detect_source(session_id):
         return "cursor"
     if session_id.startswith("grok_"):
         return "grok"
+    if session_id.startswith("antigravity_"):
+        return "antigravity"
     if session_id.startswith("opencode_") or session_id.startswith("ses_"):
         return "opencode"
     # Sesiones Hermes: formato YYYYMMDD_HHMMSS_*

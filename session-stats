@@ -1085,7 +1085,7 @@ def main():
     total_historical_cost = hist["total_cost"]
     total_sessions = hist["total_sessions"]
     
-    source_label = {"kilo": "Kilo", "opencode_sqlite": "OpenCode", "opencode_json": "OpenCode", "codex": "Codex", "hermes": "Hermes", "cursor": "Cursor", "grok": "Grok", "zcode": "ZCode", "claude": "Claude Code"}.get(source, source)
+    source_label = {"kilo": "Kilo", "opencode_sqlite": "OpenCode", "opencode_json": "OpenCode", "codex": "Codex", "hermes": "Hermes", "cursor": "Cursor", "grok": "Grok", "zcode": "ZCode", "claude": "Claude Code", "antigravity": "Antigravity"}.get(source, source)
     title_info = ""
     if source in ("kilo", "opencode_sqlite", "hermes", "cursor") and stats.get("session_title"):
         title_info = f" ({stats['session_title'][:50]})"

@@ -247,3 +247,33 @@ era JSON (v1.1.x) viven SOLO en `session_history.db` y se pierden si se borran
   `db_backups/session_history_pre_dedupe_20261027_124234.db`.
   **Invariante post-fix** (verificar siempre): `SUM(sessions.cost) ==
   SUM(model_usage.cost)`.
+
+## Antigravity CLI (`agy`, fuente `antigravity`, 2026-12-02)
+
+- **Modelo pull desde capw** (no lo lee `--capture-all`): cron `2-59/5` →
+  `collectors/antigravity/agy_collect.py` ejecuta `agy_export.py` en cada host de
+  `~/.config/session-stats/antigravity-hosts` (`local` o alias SSH con key; el script
+  va por stdin, no se instala nada remoto) y deja `session-delta-agy-<host>-*.json.gz`
+  en `~/incoming`. Lo ingiere `/home/capw/scripts/merge_central/ingest.py` (fuera de
+  este repo): acepta fuente `antigravity` con prefijo `antigravity_` y cualquier host
+  que cumpla `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`.
+- **Estado** del colector en `~/.local/state/session-stats/antigravity-state.json`
+  (`mtime_key` por conversación). Log: `agy_collect.log` (se borra a las 0:00).
+- **Agregar un VPS**: alias en `~/.ssh/config` que funcione con `BatchMode=yes`,
+  `python3` ≥ 3.8 en el host, una línea en el archivo de hosts y backfill con
+  `agy_collect.py --hosts <alias> --all`. Un host caído solo deja una línea de error
+  por corrida: sacarlo del archivo cuando se da de baja.
+- **Protobuf** (`gen_metadata.data`, sin `.proto`): 1→19 modelo; 1→4 uso
+  (2 input sin caché, 3 output **con** thinking, 5 cache_read, 9 reasoning,
+  10 respuesta visible; 4 cache_write nunca apareció); 1→20 pares clave/valor:
+  dedupe por `request_id` (el orden varía). Inicio = mínimo de `steps.metadata` 1→1.
+- **Semántica** (`SOURCE_CACHE_SEMANTICS`): `input_includes_cache_read=False`,
+  `cache_write_billable=False`. `output` = campo 3; `reasoning` se guarda aparte y
+  `calculate_cost` no lo cobra de nuevo. **No** sumar 3 + 9 (doble conteo).
+- **Precio**: `gemini-4-neon` en `model_costs.json` (2 / 10 / 0,1 por M) es una
+  estimación (`cost_source=estimated`); corregir ahí si se publica el precio real.
+- **Riesgo**: un `agy update` puede cambiar el esquema. El exportador advierte
+  campos de uso nuevos, filas no decodificables y `output < reasoning`; esas
+  advertencias aparecen en `agy_collect.log` con el host adelante.
+- El exportador nunca abre la `.db` original: copia `.db` + `-wal` a un temporal
+  (abrirla aunque sea `mode=ro` crea `-wal`/`-shm` junto al original).

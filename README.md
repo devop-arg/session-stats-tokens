@@ -196,6 +196,8 @@ En el branch `main` (privado) estos archivos **sí** están trackeados para back
 | `codex_sub_costs.json` | Costos locales de suscripción Codex | ✅ privado ❌ público |
 | `db_backups/` | Backups diarios de la DB (rotación 7 días) | ✅ privado ❌ público |
 | `capture.log` | Log de capturas cron | ❌ ninguno |
+| `collectors/antigravity/` | Colector de Antigravity CLI por SSH (`agy_export.py`, `agy_collect.py`, tests) | ✅ ambos |
+| `agy_collect.log` | Log del colector de Antigravity (se borra cada 24 h) | ❌ ninguno |
 
 ## Data Sources
 
@@ -210,6 +212,21 @@ En el branch `main` (privado) estos archivos **sí** están trackeados para back
 | Grok CLI | `~/.grok/sessions/**/summary.json` | JSON + estimación de contexto |
 | ZCode | `~/.zcode/cli/rollout/model-io-sess_*.jsonl` | JSONL (usage real por request) |
 | Claude Code | `~/.claude/projects/*/<uuid>.jsonl` | JSONL (usage real por request) |
+| Antigravity CLI | `~/.gemini/antigravity-cli/conversations/<uuid>.db` (en cualquier VPS) | SQLite + protobuf; pull por SSH vía `collectors/antigravity/` |
+
+### Antigravity CLI (fuente `antigravity`)
+
+- **No lo lee `--capture-all`**: el colector central `collectors/antigravity/agy_collect.py`
+  (cron en capw, minuto 2/7/12…) ejecuta `agy_export.py` en cada host de
+  `~/.config/session-stats/antigravity-hosts` (`local` o un alias SSH, pasando el
+  script por stdin: no se instala nada en el host) y deja un delta en `~/incoming`,
+  que ingiere `merge_central/ingest.py` como los de opencode/zcode.
+- **Agregar un VPS**: SSH con key en `~/.ssh/config` (BatchMode) y una línea con el
+  alias en ese archivo. Backfill: `agy_collect.py --hosts <alias> --all`.
+- **Semántica**: `input` = solo no cacheado, `output` ya incluye el thinking
+  (`reasoning` se informa aparte y no se cobra dos veces), `cache_read` = lectura de
+  caché; no reporta escritura de caché. Precio: `gemini-4-neon` es una estimación.
+- Detalle del protobuf, dedupe y límites: `collectors/antigravity/README.md`.
 
 ### Claude Code (fuente `claude`)
 
