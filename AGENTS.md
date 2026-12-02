@@ -288,9 +288,12 @@ dependen dos capturas:
 - **OpenCode/ZCode → oc-export (push desde devop)**: `~/scripts/oc-export/run_export.sh`
   corre allá por cron cada 5 min, pide a capw por SSH los IDs ya ingeridos, exporta el delta y
   lo deja por `scp` en `capw:incoming/session-delta-dev0p-*.json.gz`. La etiqueta `dev0p` está
-  fija en `extract.py` (no depende del hostname). No está en este repo: vuelve con `~/scripts`
-  del backup de config de devop y su línea del crontab. Necesita que `ssh capw` funcione con
-  `BatchMode` desde el server nuevo.
+  fija en `extract.py` (no depende del hostname). Versionado en `collectors/oc-export/` desde
+  el 2026-12-02 (README con cron y requisitos); se instala con
+  `collectors/oc-export/deploy.sh [host]`, que copia también la lib (`session-stats` y
+  `stats_common.py` de la raíz) y compara sha256. **Al cambiar la lib, volver a correr
+  `deploy.sh`**: en el host queda una copia, no un clone. Necesita que `ssh capw` funcione
+  con `BatchMode` desde el server nuevo.
 - **Antigravity CLI → colector (pull desde capw)**: en el server no se instala nada para la
   captura; capw lo lee con el alias de la línea `devop` de
   `~/.config/session-stats/antigravity-hosts`. Si el server nuevo conserva el alias `devop`,
